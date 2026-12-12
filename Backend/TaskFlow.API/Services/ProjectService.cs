@@ -1,4 +1,5 @@
 
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using TaskFlow.API.Data;
 using TaskFlow.API.DTOs;
@@ -8,24 +9,32 @@ namespace TaskFlow.API.Services;
 
 public class ProjectService(TaskFlowDbContext db)
 {
+    private static readonly Expression<Func<Project, ProjectReadDto>>
+        ProjectReadDtoProjection = project => new ProjectReadDto
+        {
+            ProjectId = project.ProjectId,
+            ProjectName = project.ProjectName,
+            Description = project.Description,
+            CreatedAt = project.CreatedAt,
+            DueDate = project.DueDate,
+            Status = project.Status
+        };
+
+    private static readonly Func<Project, ProjectReadDto> MapToDto =
+        ProjectReadDtoProjection.Compile();
+
     public async Task<List<ProjectReadDto>> GetAllAsync()
     {
         return await db.Projects
-            .Select(p => new ProjectReadDto
-            {
-                ProjectId = p.ProjectId,
-                ProjectName = p.ProjectName,
-                Description = p.Description,
-                CreatedAt = p.CreatedAt,
-                DueDate = p.DueDate,
-                Status = p.Status
-            })
+            .Select(ProjectReadDtoProjection)
             .ToListAsync();
     }
 
     public async Task<ProjectReadDto?> GetByIdAsync(int id)
     {
-        var project = await db.Projects.FindAsync(id);
+        var project = await db.Projects
+            .AsNoTracking()
+            .FirstOrDefaultAsync(project => project.ProjectId == id);
 
         if (project == null)
             return null;
@@ -78,18 +87,5 @@ public class ProjectService(TaskFlowDbContext db)
         await db.SaveChangesAsync();
 
         return true;
-    }
-
-    private static ProjectReadDto MapToDto(Project project)
-    {
-        return new ProjectReadDto
-        {
-            ProjectId = project.ProjectId,
-            ProjectName = project.ProjectName,
-            Description = project.Description,
-            CreatedAt = project.CreatedAt,
-            DueDate = project.DueDate,
-            Status = project.Status
-        };
     }
 }
