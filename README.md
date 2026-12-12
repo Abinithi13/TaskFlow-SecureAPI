@@ -1,43 +1,61 @@
-# TaskFlow – Task and Work Item Management Portal
+# TaskFlow – Secure and Versioned Task Management API
 
-## About the Project
+TaskFlow is a task management API that I built as part of my second project assignment. The main idea was to create a simple way to manage tasks and projects while learning how authentication, authorization, and API versioning work in a real application.
 
-TaskFlow is a full-stack web application I developed as part of my learning journey in software development.
+While building this project, I worked with ASP.NET Core, C#, and SQL Server. I also focused on keeping the code organised by separating controllers, services, models, and DTOs.
 
-The main idea behind this project is to make task management simple and organized. Users can create tasks, update them, delete them, search for specific tasks and filter them based on categories and statuses.
+## What can you do with TaskFlow?
 
-The application also includes a dashboard that gives an overview of task progress.
+- Create an account and log in securely using JWT authentication.
+- Manage tasks and projects through REST API endpoints.
+- View tasks, projects, categories, and statuses after logging in.
+- Restrict certain operations based on user roles.
+- Validate incoming data before processing requests.
+- Access versioned API endpoints.
+- Handle errors through custom middleware.
 
-While developing TaskFlow, I got hands-on experience with backend development, database management, API integration and frontend development.
+## Technologies used
 
-## Technologies Used
-
-- **Backend:** C#, ASP.NET Core 10 Web API
+- **Backend:** C# and ASP.NET Core Web API
 - **Database:** Microsoft SQL Server
-- **ORM:** Entity Framework Core 10
-- **Frontend:** HTML, CSS and JavaScript
-- **API Testing:** Swagger UI
-- **Tools:** Visual Studio Code, SQL Server Management Studio (SSMS), Git and GitHub
+- **ORM:** Entity Framework Core
+- **Authentication:** JWT
+- **API documentation:** Swagger / OpenAPI
+- **Version control:** Git and GitHub
+- **Development environment:** Visual Studio Code
 
-## Features
+## Authentication and access control
 
-- Create, view, update and delete tasks.
-- Manage task categories and statuses.
-- Search tasks using their title or description.
-- Filter tasks by category and status.
-- Sort tasks by title, due date and creation date.
-- Dashboard showing total, pending, in-progress and completed tasks.
-- SQL Server database with related tables and foreign key relationships.
-- SQL view, stored procedure and database index.
-- LINQ queries for searching, filtering, sorting and grouping.
-- Asynchronous database operations using async/await.
-- Input validation and centralized exception handling.
-- Responsive frontend connected to the backend API.
+TaskFlow has two roles: **Admin** and **User**.
 
-## Project Structure
+| Feature | Admin | User |
+|---|---|---|
+| View tasks | Yes | Yes |
+| View projects | Yes | Yes |
+| Create tasks | Yes | No |
+| Update tasks | Yes | No |
+| Delete tasks | Yes | No |
+| Manage projects | Yes | No |
+
+Users need to log in to access protected endpoints. The API generates a JWT token after successful login, which is then used to access authorised resources.
+
+## API versioning
+
+The API currently uses version 1.0. Version information is included in the endpoint URL.
+
+Example:
+
+```http
+GET http://localhost:5000/api/v1/tasks
+GET http://localhost:5000/api/v1/projects
+```
+
+The API also supports the `X-Api-Version` header as an additional version reader.
+
+## Project structure
 
 ```text
-TaskFlow/
+TaskFlow-SecureAPI/
 │
 ├── Backend/
 │   └── TaskFlow.API/
@@ -46,6 +64,7 @@ TaskFlow/
 │       ├── DTOs/
 │       ├── Middleware/
 │       ├── Models/
+│       ├── Services/
 │       ├── Program.cs
 │       └── appsettings.json
 │
@@ -53,209 +72,111 @@ TaskFlow/
 │   ├── 01_CreateDatabaseAndTables.sql
 │   └── 02_ViewsProceduresIndexes.sql
 │
-├── Frontend/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
 ├── Screenshots/
-│   ├── create task.png
-│   ├── dashboard.png
-│   ├── search and filter.png
-│   ├── swagger UI.png
-│   └── SQL Server.png
 │
-├── README.md
 ├── .gitignore
-└── GIT_WORKFLOW.md
+└── README.md
 ```
 
-## Getting Started
+## Running the project locally
 
-Follow these steps to run the project on your local machine.
+### 1. Clone the repository
 
-### Prerequisites
-
-Before starting, make sure you have installed:
-
-- .NET 10 SDK
-- Microsoft SQL Server (Express or Developer edition)
-- SQL Server Management Studio (SSMS)
-- Visual Studio Code
-- A modern web browser
-- Git (optional, for version control)
-
-### 1. Database Setup
-
-1. Open SQL Server Management Studio.
-2. Connect to your SQL Server instance.
-3. Open `Database/01_CreateDatabaseAndTables.sql` and execute it.
-4. Open `Database/02_ViewsProceduresIndexes.sql` and execute it.
-5. Update the connection string in `Backend/TaskFlow.API/appsettings.json` according to your SQL Server instance.
-
-Example connection string:
-
-```text
-Server=YOUR_SERVER_NAME;Database=TaskFlowDb;Trusted_Connection=True;TrustServerCertificate=True;
+```bash
+git clone https://github.com/Abinithi13/TaskFlow-SecureAPI.git
 ```
 
-For SQL Express, the server name may look like:
+### 2. Set up the database
 
-```text
-Server=localhost\\SQLEXPRESS;Database=TaskFlowDb;Trusted_Connection=True;TrustServerCertificate=True;
+- Open SQL Server Management Studio.
+- Run `01_CreateDatabaseAndTables.sql`.
+- Then run `02_ViewsProceduresIndexes.sql`.
+- Make sure the database `TaskFlowSecureDb` is created.
+
+### 3. Configure the application
+
+Open the project folder:
+
+```bash
+cd Backend/TaskFlow.API
 ```
 
-### 2. Run the Backend
+Update the connection string in `appsettings.json` to match your SQL Server instance.
 
-Open a terminal in the `Backend/TaskFlow.API` folder and execute:
+Configure the JWT key and admin account details using .NET User Secrets. These values should not be committed to GitHub.
+
+```bash
+dotnet user-secrets init
+dotnet user-secrets set "Jwt:Key" "YOUR_SECURE_SECRET_KEY"
+dotnet user-secrets set "AdminSetup:Username" "admin"
+dotnet user-secrets set "AdminSetup:Email" "admin@example.com"
+dotnet user-secrets set "AdminSetup:Password" "YOUR_ADMIN_PASSWORD"
+```
+
+### 4. Run the application
 
 ```bash
 dotnet restore
-dotnet run --urls http://localhost:5000
+dotnet run
 ```
 
-Keep the terminal running while using the application.
-
-### 3. Open the Frontend
-
-Open the following URL in your browser:
-
-```text
-http://localhost:5000
-```
-
-The application serves the frontend directly through ASP.NET Core.
-
-### 4. Test the API Using Swagger
-
-Open:
+Open Swagger in your browser:
 
 ```text
 http://localhost:5000/swagger
 ```
 
-Swagger UI allows you to test the available API endpoints and check their responses.
+You can use Swagger to register, log in, copy the JWT token, and try the available endpoints.
 
-## API Endpoints
+## Main API endpoints
 
-### Task Management
-
-| Method | Endpoint | Description |
+| Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/tasks` | Get all tasks, with search, filters and sorting |
-| GET | `/api/tasks/{id}` | Get a task by ID |
-| POST | `/api/tasks` | Create a new task |
-| PUT | `/api/tasks/{id}` | Update an existing task |
-| DELETE | `/api/tasks/{id}` | Delete a task |
-| GET | `/api/tasks/dashboard` | Get dashboard statistics |
-| GET | `/api/tasks/by-status/{statusId}` | Get tasks using the SQL stored procedure |
+| POST | `/api/v1/auth/register` | Register a new user |
+| POST | `/api/v1/auth/login` | Log in |
+| GET | `/api/v1/tasks` | View tasks |
+| POST | `/api/v1/tasks` | Create a task |
+| GET | `/api/v1/projects` | View projects |
+| POST | `/api/v1/projects` | Create a project |
+| GET | `/api/v1/categories` | View categories |
+| GET | `/api/v1/statuses` | View statuses |
 
-### Category Management
+Task and project update/delete endpoints are also available. Write operations are restricted to Admin users.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/categories` | Get all categories |
-| POST | `/api/categories` | Create a category |
-| PUT | `/api/categories/{id}` | Update a category |
-| DELETE | `/api/categories/{id}` | Delete a category |
+## A few things I verified
 
-### Status Management
+During development, I tested the API using Swagger.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/statuses` | Get all statuses |
-| POST | `/api/statuses` | Create a status |
-| PUT | `/api/statuses/{id}` | Update a status |
-| DELETE | `/api/statuses/{id}` | Delete a status |
+- A registered User was able to access protected GET endpoints.
+- An Admin was able to create a project successfully.
+- A normal User received `403 Forbidden` when trying to create a project.
 
-### Sample JSON Request
-
-The following is an example request body for creating a task:
-
-```json
-{
-  "title": "Complete API integration",
-  "description": "Connect the frontend to the task API",
-  "categoryId": 1,
-  "statusId": 1,
-  "dueDate": "2026-12-20T00:00:00"
-}
-```
+These tests helped me check that the role-based access rules were working as expected.
 
 ## Screenshots
 
-Here are some screenshots of the application and its different features.
+I'll add screenshots from my Swagger testing here.
 
-### 1. TaskFlow Dashboard
+<!-- Add your actual screenshot links below after uploading the images to the Screenshots folder. -->
 
-![TaskFlow Dashboard](Screenshots/dashboard.png)
+## GitHub Copilot
 
-### 2. Create Task
+I used GitHub Copilot during development to assist with code review, scaffolding, or refactoring.
 
-![Create Task](Screenshots/create%20task.png)
+<!-- Add the actual prompts you used and briefly describe what you accepted or changed. -->
 
-### 3. Search and Filter
+## Demo
 
-![Search and Filter](Screenshots/search%20and%20filter.png)
+**Demo video:** [Add your demo video link here]
 
-### 4. Swagger UI
+## What I learned
 
-![Swagger UI](Screenshots/swagger%20UI.png)
+This project gave me practical experience with building a secured REST API rather than just creating basic CRUD operations.
 
-### 5. SQL Server Database
+I got to work with JWT authentication, role-based authorisation, API versioning, validation, middleware, and database integration. I also got a better understanding of how to organise a backend project and test API behaviour using Swagger.
 
-![SQL Server Database](Screenshots/SQL%20Server.png)
+There are still improvements I would like to make in the future, but this project helped me understand how these concepts fit together in an actual application.
 
-## Demo Video
+---
 
-Watch the project demonstration here:
-
-[TaskFlow - Project Demo](https://youtu.be/jZE4062K2Eo)
-
-## Database Components
-
-The project uses SQL Server to store and manage application data.
-
-The database includes:
-
-- **Tasks:** Stores task details such as title, description, category, status and due date.
-- **Categories:** Stores the available task categories.
-- **Statuses:** Stores the available task statuses.
-- **vw_TaskDetails:** A SQL view that combines task details with category and status information.
-- **usp_GetTasksByStatus:** A stored procedure used to retrieve tasks based on their status.
-- **IX_Tasks_Status_DueDate:** An index created to support queries involving task status and due date.
-
-## Git and Version Control
-
-Git was used to manage the project source code and track development changes.
-
-The project follows a feature-branch approach, where separate branches can be used for individual features before merging them into the main branch.
-
-Example commands:
-
-```bash
-git checkout -b feature/task-crud
-git add .
-git commit -m "feat: implement task CRUD API"
-
-git checkout main
-git merge feature/task-crud
-```
-
-For collaborative development, feature branches can be pushed to GitHub and merged through pull requests.
-
-Additional details are available in `GIT_WORKFLOW.md`.
-
-## Future Improvements
-
-There are several features I would like to explore and add in the future:
-
-- User authentication and authorization.
-- Automated testing.
-- Task reminders and notifications.
-- Audit logging.
-- Cloud deployment.
-
-## Note
-
-TaskFlow is a learning project developed to improve my practical understanding of full-stack development. It is currently intended for educational and demonstration purposes and is not yet configured as a production-ready multi-user application.
+**Repository:** [TaskFlow-SecureAPI](https://github.com/Abinithi13/TaskFlow-SecureAPI)
