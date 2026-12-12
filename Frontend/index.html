@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow | Work Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">T</span><span>TaskFlow</span></div>
+    <p class="nav-label">WORKSPACE</p>
+    <button class="nav-item active" id="allNav">▦ &nbsp; All tasks</button>
+    <button class="nav-item" id="pendingNav">◷ &nbsp; Pending</button>
+    <button class="nav-item" id="progressNav">↗ &nbsp; In progress</button>
+    <button class="nav-item" id="completedNav">✓ &nbsp; Completed</button>
+    <div class="sidebar-note"><strong>Stay on track.</strong><p>Organize your work, one task at a time.</p></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div><p class="eyebrow">WORKSPACE / OVERVIEW</p><h1>My tasks</h1></div><button class="primary" id="newTaskBtn">＋ New task</button></header>
+    <section class="stats">
+      <article class="stat-card"><span>Total tasks</span><strong id="totalCount">0</strong><small>All work items</small></article>
+      <article class="stat-card"><span>Pending</span><strong id="pendingCount">0</strong><small>Waiting to start</small></article>
+      <article class="stat-card"><span>In progress</span><strong id="progressCount">0</strong><small>Currently working</small></article>
+      <article class="stat-card"><span>Completed</span><strong id="completedCount">0</strong><small>Successfully finished</small></article>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><h2>Task list</h2><p>Manage and track your work items.</p></div>
+        <div class="filters"><input id="searchInput" placeholder="Search tasks..."><select id="categoryFilter"><option value="">All categories</option></select><select id="statusFilter"><option value="">All statuses</option></select></div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>TASK</th><th>CATEGORY</th><th>STATUS</th><th>DUE DATE</th><th>ACTIONS</th></tr></thead><tbody id="taskRows"><tr><td colspan="5" class="empty">Loading tasks...</td></tr></tbody></table></div>
+      <p id="message" class="message" role="status"></p>
+    </section>
+  </main>
+
+  <dialog id="taskDialog">
+    <form id="taskForm">
+      <div class="dialog-head"><div><p class="eyebrow">TASK DETAILS</p><h2 id="dialogTitle">Create a task</h2></div><button type="button" class="close" id="closeDialog">×</button></div>
+      <input type="hidden" id="taskId">
+      <label>Task title<input id="title" required minlength="3" maxlength="120" placeholder="e.g. Complete API integration"></label>
+      <label>Description<textarea id="description" maxlength="1000" rows="3" placeholder="Add a few details..."></textarea></label>
+      <div class="form-grid"><label>Category<select id="categoryId" required></select></label><label>Status<select id="statusId" required></select></label></div>
+      <label>Due date<input id="dueDate" type="date"></label>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button class="primary" type="submit">Save task</button></div>
+    </form>
+  </dialog>
+  <script src="script.js"></script>
+</body>
+</html>
