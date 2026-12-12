@@ -161,9 +161,14 @@ I'll add screenshots from my Swagger testing here.
 
 ## GitHub Copilot
 
-I used GitHub Copilot during development to assist with code review, scaffolding, or refactoring.
+I used GitHub Copilot during development to review my project and identify areas for improvement.
 
-<!-- Add the actual prompts you used and briefly describe what you accepted or changed. -->
+During the review of `ProjectService.cs`, Copilot suggested:
+
+- Centralising the mapping between Project entities and ProjectReadDto.
+- Using `AsNoTracking()` for read-only database queries.
+
+After reviewing the suggestions, I applied these changes without affecting the existing API functionality. I also built the project successfully and received zero warnings and errors.
 
 ## Demo
 
